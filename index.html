@@ -12,21 +12,24 @@
 <body class="min-h-screen flex flex-col justify-between antialiased">
 
     <!-- Encabezado Marca Blanca -->
-    <header class="sticky top-0 z-30 border-b border-zinc-800/80 backdrop-blur-md bg-zinc-950/85">
+    <header class="sticky top-0 z-30 border-b backdrop-blur-md"
+            style="background-color: var(--bg-header); border-color: var(--borde-suave);">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <img id="store-logo" src="assets/brand/logo-mtech-dark.jpeg" alt="Logo"
-                     class="w-11 h-11 rounded-full object-cover border border-zinc-700">
+                     class="w-14 h-14 rounded-full object-cover border"
+                     style="border-color: var(--borde-suave);">
                 <div>
                     <h1 id="store-name" class="font-bold text-lg leading-tight">Cargando...</h1>
-                    <p id="store-schedule" class="text-xs text-zinc-400"></p>
+                    <p id="store-schedule" class="text-xs" style="color: var(--texto-secundario);"></p>
                 </div>
             </div>
 
             <div class="flex items-center gap-3">
-                <span id="store-rate" class="hidden sm:inline-block text-xs font-medium px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-emerald-400"></span>
-                <button id="btn-open-cart" class="relative p-2.5 rounded-xl text-zinc-950 font-semibold flex items-center gap-2 transition hover:opacity-90"
-                        style="background-color: var(--color-primario);">
+                <span id="store-rate"
+                      class="hidden sm:inline-block text-xs font-medium px-3 py-1 rounded-full border"
+                      style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave); color: var(--color-primario);"></span>
+                <button id="btn-open-cart" class="btn-primary relative p-2.5 rounded-xl font-semibold flex items-center gap-2">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                     <span id="cart-count" class="text-sm font-bold">0</span>
                 </button>
@@ -34,17 +37,17 @@
         </div>
     </header>
 
-    <!-- Contenido Principal (Próximo paso: Buscador, Categorías y Productos) -->
+    <!-- Contenido Principal -->
     <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
         <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <h2 class="text-xl font-bold">Nuestro Catálogo</h2>
-                <p id="store-address" class="text-sm text-zinc-400"></p>
+                <p id="store-address" class="text-sm" style="color: var(--texto-secundario);"></p>
             </div>
             <div class="relative w-full sm:w-72">
-                <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-3"></i>
+                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3" style="color: var(--texto-secundario);"></i>
                 <input id="search-input" type="text" placeholder="Buscar producto..."
-                       class="w-full pl-10 pr-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-sm focus:outline-none focus:border-emerald-500">
+                       class="input-theme w-full pl-10 pr-4 py-2 rounded-xl text-sm">
             </div>
         </div>
 
@@ -53,28 +56,109 @@
 
         <!-- Cuadrícula de Productos -->
         <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <p class="text-zinc-400 text-sm">Conectando con la base de datos...</p>
+            <p class="text-sm" style="color: var(--texto-secundario);">Conectando con la base de datos...</p>
         </div>
     </main>
 
     <!-- Pie de página con firma M TECH -->
-    <footer class="border-t border-zinc-800/80 py-5 mt-10">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+    <footer class="border-t py-5 mt-10" style="border-color: var(--borde-suave);">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
+             style="color: var(--texto-secundario);">
             <span>Catálogo digital autoadministrable</span>
             <div class="flex items-center gap-2">
                 <span>Desarrollado por</span>
-                <img src="assets/brand/logo-mtech-dark.jpeg" alt="M TECH" class="w-5 h-5 rounded-full">
-                <strong class="text-zinc-300 tracking-wide">M TECH</strong>
+                <img id="footer-brand-logo" src="assets/brand/logo-mtech-dark.jpeg" alt="M TECH" class="w-7 h-7 rounded-full object-cover">
+                <strong class="tracking-wide" style="color: var(--texto-principal);">M TECH</strong>
             </div>
         </div>
     </footer>
 
+    <!-- Fondo oscuro del carrito -->
+    <div id="cart-overlay" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"></div>
+
+    <!-- Panel Lateral del Carrito -->
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md flex flex-col shadow-2xl">
+        <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--borde-suave);">
+            <h3 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5" style="color: var(--color-primario);"></i>
+                Tu Pedido
+            </h3>
+            <button id="btn-close-cart" class="p-1.5 rounded-lg hover:opacity-75" style="color: var(--texto-secundario);">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+            <div id="cart-empty" class="text-center py-12 text-sm" style="color: var(--texto-secundario);">
+                Tu carrito está vacío. Agrega productos del catálogo.
+            </div>
+            <div id="cart-items" class="space-y-3"></div>
+        </div>
+
+        <div id="cart-footer" class="hidden p-4 border-t space-y-3" style="border-color: var(--borde-suave);">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold">Total estimado:</span>
+                <div class="text-right">
+                    <p id="cart-total-usd" class="text-lg font-extrabold" style="color: var(--color-primario);">$0.00</p>
+                    <p id="cart-total-bs" class="text-xs" style="color: var(--texto-secundario);"></p>
+                </div>
+            </div>
+
+            <form id="checkout-form" class="space-y-2.5 text-sm">
+                <input id="client-name" type="text" required placeholder="Tu nombre y apellido"
+                       class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="delivery-type" class="input-theme px-3 py-2 rounded-xl text-xs">
+                        <option value="Retiro en tienda">Retiro en tienda</option>
+                        <option value="Delivery">Delivery</option>
+                    </select>
+                    <select id="payment-method" class="input-theme px-3 py-2 rounded-xl text-xs">
+                        <option value="Pago Móvil">Pago Móvil</option>
+                        <option value="Efectivo">Efectivo ($ / Bs)</option>
+                        <option value="Zelle">Zelle</option>
+                        <option value="Binance">Binance</option>
+                        <option value="Punto de Venta">Punto de Venta</option>
+                    </select>
+                </div>
+
+                <div id="delivery-address-wrap" class="hidden">
+                    <input id="delivery-address" type="text" placeholder="Dirección o punto de referencia"
+                           class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                </div>
+
+                <input id="order-notes" type="text" placeholder="Nota opcional (ej. sin cebolla, talla M...)"
+                       class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" id="btn-clear-cart"
+                            class="px-3 py-2.5 rounded-xl text-xs font-semibold border hover:opacity-80"
+                            style="border-color: var(--borde-suave); color: var(--texto-secundario);">
+                        Vaciar
+                    </button>
+                    <button type="submit"
+                            class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        Enviar pedido por WhatsApp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
     <script type="module">
         import { cargarConfiguracionMarca } from './js/theme.js';
+        import { iniciarCatalogo } from './js/catalog.js';
+        import { iniciarCarrito } from './js/cart.js';
 
         document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
-            await cargarConfiguracionMarca();
+            const config = await cargarConfiguracionMarca();
+            await iniciarCatalogo(config);
+            iniciarCarrito(config);
         });
     </script>
 </body>

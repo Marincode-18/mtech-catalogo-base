@@ -4,19 +4,128 @@
     --color-secundario: #0EA5E9;
     --bg-principal: #09090B;
     --bg-tarjeta: #18181B;
+    --bg-sutil: #27272A;
+    --bg-header: rgba(9, 9, 11, 0.85);
+    --borde-suave: #27272A;
     --texto-principal: #FAFAFA;
     --texto-secundario: #A1A1AA;
+    --sombra-tarjeta: 0 4px 14px rgba(0, 0, 0, 0.35);
+    --sombra-tarjeta-hover: 0 14px 28px rgba(0, 0, 0, 0.55);
 }
 
 body.tema-claro {
-    --bg-principal: #F8FAFC;
+    --bg-principal: #F1F5F9;
     --bg-tarjeta: #FFFFFF;
+    --bg-sutil: #E2E8F0;
+    --bg-header: rgba(255, 255, 255, 0.88);
+    --borde-suave: #CBD5E1;
     --texto-principal: #0F172A;
     --texto-secundario: #475569;
+    --sombra-tarjeta: 0 4px 12px rgba(15, 23, 42, 0.06);
+    --sombra-tarjeta-hover: 0 16px 30px rgba(15, 23, 42, 0.14);
 }
 
 body {
     background-color: var(--bg-principal);
     color: var(--texto-principal);
     font-family: system-ui, -apple-system, sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Tarjetas vivas en modo claro y oscuro */
+.product-card {
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde-suave);
+    box-shadow: var(--sombra-tarjeta);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--color-primario);
+    box-shadow: var(--sombra-tarjeta-hover);
+}
+
+.product-img {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card:hover .product-img {
+    transform: scale(1.04);
+}
+
+/* Botones de categoría unificados */
+.cat-pill {
+    background-color: var(--bg-tarjeta);
+    color: var(--texto-secundario);
+    border: 1px solid var(--borde-suave);
+    box-shadow: var(--sombra-tarjeta);
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.cat-pill:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-primario);
+    color: var(--texto-principal);
+}
+
+.cat-pill.activa {
+    background-color: var(--color-primario);
+    color: #09090B;
+    border-color: transparent;
+    font-weight: 700;
+}
+
+/* Botón primario con respuesta táctil */
+.btn-primary {
+    background-color: var(--color-primario);
+    color: #09090B;
+    transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 6px 16px rgba(34, 197, 94, 0.28);
+}
+
+.btn-primary:active {
+    transform: scale(0.95);
+}
+
+/* Campos de formulario adaptables */
+.input-theme {
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde-suave);
+    color: var(--texto-principal);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-theme:focus {
+    outline: none;
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+}
+
+/* Panel lateral del carrito */
+#cart-drawer {
+    background-color: var(--bg-tarjeta);
+    border-left: 1px solid var(--borde-suave);
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#cart-drawer.open {
+    transform: translateX(0);
+}
+
+/* Animación de entrada para alertas toast */
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.toast-item {
+    animation: toastIn 0.22s ease forwards;
 }
