@@ -48,6 +48,29 @@ function limpiarCarruseles() {
     }
 }
 
+function activarSwipeTactil(elemento, onSiguiente, onAnterior) {
+    let inicioX = 0;
+    let inicioY = 0;
+
+    elemento.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        inicioX = e.touches[0].clientX;
+        inicioY = e.touches[0].clientY;
+    }, { passive: true });
+
+    elemento.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length) return;
+        const deltaX = e.changedTouches[0].clientX - inicioX;
+        const deltaY = e.changedTouches[0].clientY - inicioY;
+
+        // Solo cambia de slide si el gesto fue claramente horizontal
+        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (deltaX < 0) onSiguiente();
+            else onAnterior();
+        }
+    }, { passive: true });
+}
+
 function renderContenidoAnuncio(ad, esMovil = false) {
     const color = ad.color || 'var(--color-primario)';
     const tagApertura = ad.enlace
@@ -56,8 +79,6 @@ function renderContenidoAnuncio(ad, esMovil = false) {
     const tagCierre = ad.enlace ? '</a>' : '</div>';
 
     if (ad.imagen_url) {
-        // Móvil: banner horizontal a ancho completo sin bordes negros
-        // PC: banner vertical cubriendo la columna lateral de arriba a abajo
         const claseMarco = esMovil
             ? 'w-full aspect-[16/6] sm:aspect-[21/7] overflow-hidden'
             : 'w-full aspect-[9/16] max-h-[540px] overflow-hidden';
@@ -156,6 +177,12 @@ function montarCarruselAnuncios(contenedor, lista, esMovil = false) {
         }
     });
 
+    activarSwipeTactil(
+        box,
+        () => cambiarSlide(Number(box.dataset.adIdx || 0) + 1),
+        () => cambiarSlide(Number(box.dataset.adIdx || 0) - 1)
+    );
+
     box.addEventListener('mouseenter', () => { box.dataset.paused = 'true'; });
     box.addEventListener('mouseleave', () => { box.dataset.paused = 'false'; });
 
@@ -241,6 +268,15 @@ function renderCategorias(categorias) {
     });
 }
 
+function reproducirVideoDesdeInicio(video) {
+    if (!video) return;
+    video.currentTime = 0;
+    const promesa = video.play();
+    if (promesa && typeof promesa.catch === 'function') {
+        promesa.catch(() => { /* ignorar bloqueo de autoplay */ });
+    }
+}
+
 function cambiarSlideTarjeta(tarjeta, nuevoIndice) {
     const slides = tarjeta.querySelectorAll('.media-slide');
     const dots = tarjeta.querySelectorAll('.carousel-dot');
@@ -254,7 +290,14 @@ function cambiarSlideTarjeta(tarjeta, nuevoIndice) {
         const activo = i === idx;
         slide.classList.toggle('hidden', !activo);
         const video = slide.querySelector('video');
-        if (video && !activo) video.pause();
+        if (video) {
+            if (activo) {
+                reproducirVideoDesdeInicio(video);
+            } else {
+                video.pause();
+                video.currentTime = 0;
+            }
+        }
     });
 
     dots.forEach((dot, i) => {
@@ -264,27 +307,38 @@ function cambiarSlideTarjeta(tarjeta, nuevoIndice) {
 
 function activarCarruselesAutomaticos() {
     limpiarCarruseles();
-    const tarjetas = document.querySelectorAll('.product-card[data-has-carousel="true"]');
+    const tarjetas = document.querySelectorAll('.product-card');
     if (tarjetas.length === 0) return;
 
     observerCarrusel = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             const tarjeta = entry.target;
             const prodId = tarjeta.dataset.prodId;
+            const tieneCarrusel = tarjeta.dataset.hasCarousel === 'true';
+            const videoActivo = tarjeta.querySelector('.media-slide:not(.hidden) video');
 
             if (entry.isIntersecting) {
-                if (!intervalosCarrusel.has(prodId)) {
+                if (videoActivo) {
+                    reproducirVideoDesdeInicio(videoActivo);
+                }
+
+                if (tieneCarrusel && !intervalosCarrusel.has(prodId)) {
                     const idTimer = setInterval(() => {
                         if (tarjeta.dataset.paused === 'true') return;
-                        const videoActivo = tarjeta.querySelector('.media-slide:not(.hidden) video');
-                        if (videoActivo && !videoActivo.paused) return;
+                        const vidActual = tarjeta.querySelector('.media-slide:not(.hidden) video');
+                        // Si el usuario quitó el silencio para ver el video con audio, no cambiar de slide
+                        if (vidActual && !vidActual.paused && !vidActual.muted) return;
 
                         const actual = Number(tarjeta.dataset.slideIdx || 0);
                         cambiarSlideTarjeta(tarjeta, actual + 1);
-                    }, 4000);
+                    }, 4500);
                     intervalosCarrusel.set(prodId, idTimer);
                 }
             } else {
+                if (videoActivo) {
+                    videoActivo.pause();
+                    videoActivo.currentTime = 0;
+                }
                 const idTimer = intervalosCarrusel.get(prodId);
                 if (idTimer) {
                     clearInterval(idTimer);
@@ -295,9 +349,26 @@ function activarCarruselesAutomaticos() {
     }, { threshold: 0.55 });
 
     tarjetas.forEach(tarjeta => {
-        observerCarrusel.observe(tarjeta);
-        tarjeta.addEventListener('mouseenter', () => { tarjeta.dataset.paused = 'true'; });
-        tarjeta.addEventListener('mouseleave', () => { tarjeta.dataset.paused = 'false'; });
+        const tieneCarrusel = tarjeta.dataset.hasCarousel === 'true';
+        const tieneVideo = Boolean(tarjeta.querySelector('video'));
+
+        if (tieneCarrusel || tieneVideo) {
+            observerCarrusel.observe(tarjeta);
+        }
+
+        if (tieneCarrusel) {
+            tarjeta.addEventListener('mouseenter', () => { tarjeta.dataset.paused = 'true'; });
+            tarjeta.addEventListener('mouseleave', () => { tarjeta.dataset.paused = 'false'; });
+
+            const zonaMedia = tarjeta.querySelector('.media-swipe-zone');
+            if (zonaMedia) {
+                activarSwipeTactil(
+                    zonaMedia,
+                    () => cambiarSlideTarjeta(tarjeta, Number(tarjeta.dataset.slideIdx || 0) + 1),
+                    () => cambiarSlideTarjeta(tarjeta, Number(tarjeta.dataset.slideIdx || 0) - 1)
+                );
+            }
+        }
     });
 }
 
@@ -348,7 +419,7 @@ function renderProductos() {
                 if (m.type === 'video') {
                     return `
                         <div class="media-slide ${idx === 0 ? '' : 'hidden'} w-full h-full relative">
-                            <video src="${m.url}" controls playsinline preload="metadata"
+                            <video src="${m.url}" muted loop playsinline controls preload="metadata"
                                    class="w-full h-full object-cover bg-black"></video>
                         </div>
                     `;
@@ -384,7 +455,7 @@ function renderProductos() {
 
             mediaHtml = `
                 <div class="mb-3">
-                    <div class="relative aspect-square w-full overflow-hidden rounded-xl border"
+                    <div class="media-swipe-zone relative aspect-square w-full overflow-hidden rounded-xl border"
                          style="background-color: var(--bg-sutil); border-color: var(--borde-suave);">
                         ${badgeDestacado}
                         ${btnShare}
@@ -443,7 +514,7 @@ function abrirModalMultimedia(prod, idxInicial = 0) {
     if (!modal || !contenedor || !medio) return;
 
     contenedor.innerHTML = medio.type === 'video'
-        ? `<video src="${medio.url}" controls autoplay class="max-h-[75vh] max-w-full rounded-2xl"></video>
+        ? `<video src="${medio.url}" controls autoplay loop playsinline class="max-h-[75vh] max-w-full rounded-2xl"></video>
            <p class="text-white text-sm font-semibold">${prod.nombre}</p>`
         : `<img src="${medio.url}" alt="${prod.nombre}" class="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl">
            <p class="text-white text-sm font-semibold">${prod.nombre} — ${simboloMoneda}${formatearMoneda(prod.precio_usd)}</p>`;
