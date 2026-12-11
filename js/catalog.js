@@ -29,7 +29,11 @@ export async function iniciarCatalogo(config) {
 
     const [{ data: categorias, error: errCat }, { data: productos, error: errProd }] = await Promise.all([
         supabase.from('categorias').select('*').eq('activa', true).order('orden', { ascending: true }),
-        supabase.from('productos').select('*').eq('disponible', true).order('created_at', { ascending: false })
+        supabase.from('productos')
+            .select('*')
+            .eq('disponible', true)
+            .order('destacado', { ascending: false })
+            .order('created_at', { ascending: false })
     ]);
 
     const grid = document.getElementById('products-grid');
@@ -48,8 +52,11 @@ function renderCategorias(categorias) {
     const contenedor = document.getElementById('categories-container');
     if (!contenedor) return;
 
+    const hayDestacados = todosLosProductos.some(p => p.destacado === true);
+
     const botones = [
         { id: 'todas', nombre: 'Todos' },
+        ...(hayDestacados ? [{ id: 'destacados', nombre: '★ Destacados' }] : []),
         ...categorias.map(c => ({ id: c.id, nombre: c.nombre }))
     ];
 
@@ -77,11 +84,17 @@ function renderProductos() {
     if (!grid) return;
 
     const filtrados = todosLosProductos.filter(prod => {
-        const coincideCategoria = categoriaActiva === 'todas' || prod.categoria_id === categoriaActiva;
+        const coincideCategoria =
+            categoriaActiva === 'todas' ||
+            (categoriaActiva === 'destacados'
+                ? prod.destacado === true
+                : prod.categoria_id === categoriaActiva);
+
         const consulta = textoBusqueda.trim().toLowerCase();
         const coincideTexto = !consulta ||
             prod.nombre.toLowerCase().includes(consulta) ||
             (prod.descripcion || '').toLowerCase().includes(consulta);
+
         return coincideCategoria && coincideTexto;
     });
 
@@ -91,10 +104,21 @@ function renderProductos() {
     }
 
     grid.innerHTML = filtrados.map(prod => {
+        const badgeDestacado = prod.destacado
+            ? `<span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-md text-zinc-950"
+                     style="background-color: var(--color-primario);">★ Destacado</span>`
+            : '';
+
         const imgHtml = prod.imagen_url
-            ? `<div class="overflow-hidden rounded-xl mb-4"><img src="${prod.imagen_url}" alt="${prod.nombre}" class="product-img w-full h-44 object-cover"></div>`
-            : `<div class="w-full h-44 rounded-xl mb-4 border flex items-center justify-center text-xs font-medium"
-                    style="background-color: var(--bg-sutil); border-color: var(--borde-suave); color: var(--texto-secundario);">Sin imagen</div>`;
+            ? `<div class="relative overflow-hidden rounded-xl mb-4">
+                   ${badgeDestacado}
+                   <img src="${prod.imagen_url}" alt="${prod.nombre}" class="product-img w-full h-44 object-cover">
+               </div>`
+            : `<div class="relative w-full h-44 rounded-xl mb-4 border flex items-center justify-center text-xs font-medium"
+                    style="background-color: var(--bg-sutil); border-color: var(--borde-suave); color: var(--texto-secundario);">
+                   ${badgeDestacado}
+                   Sin imagen
+               </div>`;
 
         const bsHtml = mostrarBolivares
             ? `<p class="text-xs" style="color: var(--texto-secundario);">Bs ${formatearBs(prod.precio_usd, tasaActual)}</p>`
@@ -131,7 +155,6 @@ function configurarEventos() {
         });
     }
 
-    // Delegación de clics para agregar productos al carrito
     const grid = document.getElementById('products-grid');
     if (grid) {
         grid.addEventListener('click', (e) => {

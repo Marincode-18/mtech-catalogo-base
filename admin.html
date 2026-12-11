@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo | M TECH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- PANTALLA DE LOGIN -->
+    <section id="login-section" class="min-h-screen flex items-center justify-center px-4">
+        <div class="w-full max-w-sm rounded-2xl p-6 border shadow-xl"
+             style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave);">
+            <div class="flex flex-col items-center text-center mb-6">
+                <img id="store-logo" src="assets/brand/logo-mtech-dark.jpeg" alt="Logo"
+                     class="w-16 h-16 rounded-full object-cover border mb-3"
+                     style="border-color: var(--borde-suave);">
+                <h1 class="text-xl font-bold">Panel Administrativo</h1>
+                <p id="store-name" class="text-xs mt-1" style="color: var(--texto-secundario);">Inicia sesión para gestionar el catálogo</p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--texto-secundario);">Correo electrónico</label>
+                    <input id="login-email" type="email" required placeholder="admin@negocio.com"
+                           class="input-theme w-full px-3.5 py-2.5 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--texto-secundario);">Contraseña</label>
+                    <input id="login-password" type="password" required placeholder="••••••••"
+                           class="input-theme w-full px-3.5 py-2.5 rounded-xl text-sm">
+                </div>
+                <p id="login-error" class="hidden text-xs text-red-500 font-medium"></p>
+                <button type="submit" id="btn-login" class="btn-primary w-full py-2.5 rounded-xl text-sm font-bold">
+                    Entrar al Panel
+                </button>
+            </form>
+
+            <div class="mt-5 text-center">
+                <a href="index.html" class="text-xs hover:underline" style="color: var(--texto-secundario);">
+                    ← Volver al catálogo público
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- DASHBOARD ADMINISTRATIVO -->
+    <div id="admin-section" class="hidden min-h-screen flex flex-col">
+        <header class="sticky top-0 z-30 border-b backdrop-blur-md"
+                style="background-color: var(--bg-header); border-color: var(--borde-suave);">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <img id="admin-header-logo" src="assets/brand/logo-mtech-dark.jpeg" alt="Logo"
+                         class="w-10 h-10 rounded-full object-cover border" style="border-color: var(--borde-suave);">
+                    <div>
+                        <h2 id="admin-store-title" class="font-bold text-base leading-tight">Panel Admin</h2>
+                        <p id="admin-user-email" class="text-xs" style="color: var(--texto-secundario);"></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span id="unsaved-indicator" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                        ● Cambios sin guardar
+                    </span>
+                    <a href="index.html" target="_blank"
+                       class="px-3 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 hover:opacity-80"
+                       style="border-color: var(--borde-suave); background-color: var(--bg-tarjeta);">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Ver tienda</span>
+                    </a>
+                    <button id="btn-logout"
+                            class="px-3 py-2 rounded-xl text-xs font-semibold border text-red-500 flex items-center gap-1.5 hover:opacity-80"
+                            style="border-color: var(--borde-suave); background-color: var(--bg-tarjeta);">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Salir</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+            <!-- Navegación por pestañas -->
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button data-tab="productos" class="tab-btn cat-pill activa px-4 py-2 rounded-xl text-sm flex items-center gap-2 whitespace-nowrap">
+                    <i data-lucide="package" class="w-4 h-4"></i> Productos
+                </button>
+                <button data-tab="categorias" class="tab-btn cat-pill px-4 py-2 rounded-xl text-sm flex items-center gap-2 whitespace-nowrap">
+                    <i data-lucide="tags" class="w-4 h-4"></i> Categorías
+                </button>
+                <button data-tab="config" class="tab-btn cat-pill px-4 py-2 rounded-xl text-sm flex items-center gap-2 whitespace-nowrap">
+                    <i data-lucide="palette" class="w-4 h-4"></i> Marca Blanca y Tasa
+                </button>
+            </div>
+
+            <!-- TAB 1: PRODUCTOS -->
+            <section id="panel-productos" class="tab-panel grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Formulario Producto -->
+                <div class="rounded-2xl p-5 border h-fit"
+                     style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave);">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="prod-form-title" class="font-bold text-base">Nuevo Producto</h3>
+                        <button id="btn-cancel-edit" type="button" class="hidden text-xs text-red-500 hover:underline">Cancelar</button>
+                    </div>
+
+                    <form id="product-form" class="space-y-3 text-sm">
+                        <input type="hidden" id="prod-id">
+                        <input type="hidden" id="prod-img-actual">
+
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Nombre del producto *</label>
+                            <input id="prod-nombre" type="text" required placeholder="Ej. Hamburguesa Doble"
+                                   class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Precio USD ($) *</label>
+                                <input id="prod-precio" type="number" step="0.01" min="0" required placeholder="10.00"
+                                       class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Categoría</label>
+                                <select id="prod-categoria" class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                                    <option value="">Sin categoría</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Descripción</label>
+                            <textarea id="prod-descripcion" rows="2" placeholder="Detalles breves del producto..."
+                                      class="input-theme w-full px-3 py-2 rounded-xl text-xs"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Foto del producto (JPG/PNG/WebP)</label>
+                            <input id="prod-imagen" type="file" accept="image/*"
+                                   class="input-theme w-full px-3 py-2 rounded-xl text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-500">
+                            <img id="prod-preview" src="" alt="Vista previa" class="hidden mt-2 w-full h-32 object-cover rounded-xl border" style="border-color: var(--borde-suave);">
+                        </div>
+
+                        <div class="flex items-center gap-4 pt-1">
+                            <label class="flex items-center gap-2 text-xs cursor-pointer">
+                                <input id="prod-disponible" type="checkbox" checked class="accent-emerald-500 w-4 h-4">
+                                Disponible
+                            </label>
+                            <label class="flex items-center gap-2 text-xs cursor-pointer">
+                                <input id="prod-destacado" type="checkbox" class="accent-emerald-500 w-4 h-4">
+                                Destacado
+                            </label>
+                        </div>
+
+                        <button type="submit" id="btn-save-product" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">
+                            Guardar Producto
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Lista de Productos -->
+                <div class="lg:col-span-2 rounded-2xl p-5 border"
+                     style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave);">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-base">Inventario del Catálogo</h3>
+                        <span id="prod-count-badge" class="text-xs px-2.5 py-1 rounded-full border"
+                              style="border-color: var(--borde-suave); color: var(--texto-secundario);">0 productos</span>
+                    </div>
+                    <div id="admin-products-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- TAB 2: CATEGORÍAS -->
+            <section id="panel-categorias" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="rounded-2xl p-5 border h-fit"
+                     style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave);">
+                    <h3 class="font-bold text-base mb-4">Nueva Categoría</h3>
+                    <form id="category-form" class="space-y-3">
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Nombre *</label>
+                            <input id="cat-nombre" type="text" required placeholder="Ej. Bebidas"
+                                   class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Orden de aparición</label>
+                            <input id="cat-orden" type="number" value="1" min="0"
+                                   class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                        </div>
+                        <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">
+                            Agregar Categoría
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-2 rounded-2xl p-5 border"
+                     style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave);">
+                    <h3 class="font-bold text-base mb-4">Categorías Registradas</h3>
+                    <div id="admin-categories-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- TAB 3: MARCA BLANCA Y TASA -->
+            <section id="panel-config" class="tab-panel hidden">
+                <form id="config-form" class="rounded-2xl p-6 border max-w-3xl space-y-5"
+                      style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave);">
+                    <div>
+                        <h3 class="font-bold text-base">Identidad del Negocio y Tasa</h3>
+                        <p class="text-xs mt-0.5" style="color: var(--texto-secundario);">Los cambios se reflejan al instante en el catálogo público.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Nombre del negocio *</label>
+                            <input id="cfg-nombre" type="text" required class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">WhatsApp pedidos (con código país, ej. 58412...) *</label>
+                            <input id="cfg-whatsapp" type="text" required class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Tasa de cambio (Bs por 1$) *</label>
+                            <input id="cfg-tasa" type="number" step="0.01" min="0.01" required class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                        </div>
+                        <div class="flex items-end pb-2">
+                            <label class="flex items-center gap-2 text-xs cursor-pointer">
+                                <input id="cfg-mostrar-bs" type="checkbox" class="accent-emerald-500 w-4 h-4">
+                                Mostrar precios convertidos a Bolívares (Bs)
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Horario de atención</label>
+                            <input id="cfg-horario" type="text" class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Dirección / Ciudad</label>
+                            <input id="cfg-direccion" type="text" class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t" style="border-color: var(--borde-suave);">
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Color primario</label>
+                            <input id="cfg-color-primario" type="color" class="w-full h-10 rounded-xl cursor-pointer border p-1"
+                                   style="background-color: var(--bg-principal); border-color: var(--borde-suave);">
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Color secundario</label>
+                            <input id="cfg-color-secundario" type="color" class="w-full h-10 rounded-xl cursor-pointer border p-1"
+                                   style="background-color: var(--bg-principal); border-color: var(--borde-suave);">
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Logo propio del cliente (opcional)</label>
+                            <input id="cfg-logo-file" type="file" accept="image/*"
+                                   class="input-theme w-full px-2.5 py-2 rounded-xl text-xs">
+                            <input type="hidden" id="cfg-logo-actual">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 pt-2">
+                        <button type="button" id="btn-reset-logo" class="text-xs hover:underline" style="color: var(--texto-secundario);">
+                            Usar logo automático M TECH
+                        </button>
+                        <button type="submit" id="btn-save-config" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-bold">
+                            Guardar Configuración
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+<!-- Modal de Confirmación / Cambios sin Guardar -->
+<div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl p-6 border shadow-2xl space-y-4"
+         style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave);">
+        <div class="flex items-start gap-3">
+            <div id="modal-icon-wrap" class="p-2.5 rounded-xl shrink-0 bg-amber-500/15 text-amber-500">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h3 id="modal-title" class="font-bold text-base">Confirmar acción</h3>
+                <p id="modal-message" class="text-xs mt-1 leading-relaxed" style="color: var(--texto-secundario);"></p>
+            </div>
+        </div>
+        <div id="modal-actions" class="flex flex-wrap justify-end gap-2 pt-2"></div>
+    </div>
+</div>
+    <!-- Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <script type="module" src="js/admin.js"></script>
+</body>
+</html>

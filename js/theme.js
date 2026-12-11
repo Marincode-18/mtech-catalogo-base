@@ -40,12 +40,18 @@ function aplicarApariencia(config) {
     if (elLogoFooter) elLogoFooter.src = logoMarcaAuto;
     if (elHorario) elHorario.textContent = config.horario || '';
     if (elDireccion) elDireccion.textContent = config.direccion || '';
-    if (elTasa && config.mostrar_bs) {
-        const tasaFormateada = Number(config.tasa_bcv).toLocaleString('es-VE', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
-        elTasa.textContent = `Tasa ref.: Bs ${tasaFormateada}`;
+    if (elTasa) {
+        if (config.mostrar_bs) {
+            const tasaFormateada = Number(config.tasa_bcv).toLocaleString('es-VE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            elTasa.textContent = `Tasa ref.: Bs ${tasaFormateada}`;
+            elTasa.style.display = '';
+        } else {
+            elTasa.textContent = '';
+            elTasa.style.display = 'none';
+        }
     }
 }
 
