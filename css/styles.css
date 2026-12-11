@@ -32,7 +32,7 @@ body {
     transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Tarjetas vivas en modo claro y oscuro */
+/* Tarjetas de productos */
 .product-card {
     background-color: var(--bg-tarjeta);
     border: 1px solid var(--borde-suave);
@@ -53,10 +53,36 @@ body {
 }
 
 .product-card:hover .product-img {
-    transform: scale(1.04);
+    transform: scale(1.03);
 }
 
-/* Botones de categoría unificados */
+/* Carrusel de imágenes y videos */
+.carousel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: var(--borde-suave);
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.carousel-dot.activo {
+    width: 18px;
+    background-color: var(--color-primario);
+}
+
+/* Tarjetas de anuncios laterales / móviles */
+.ad-card {
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde-suave);
+    box-shadow: var(--sombra-tarjeta);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.ad-card:hover {
+    transform: translateY(-2px);
+}
+
+/* Botones de categoría */
 .cat-pill {
     background-color: var(--bg-tarjeta);
     color: var(--texto-secundario);
@@ -78,7 +104,7 @@ body {
     font-weight: 700;
 }
 
-/* Botón primario con respuesta táctil */
+/* Botón primario */
 .btn-primary {
     background-color: var(--color-primario);
     color: #09090B;
@@ -94,7 +120,7 @@ body {
     transform: scale(0.95);
 }
 
-/* Campos de formulario adaptables */
+/* Campos de formulario */
 .input-theme {
     background-color: var(--bg-tarjeta);
     border: 1px solid var(--borde-suave);
@@ -120,7 +146,14 @@ body {
     transform: translateX(0);
 }
 
-/* Animación de entrada para alertas toast */
+/* Contenedor de mapa Leaflet */
+#delivery-map {
+    height: 340px;
+    width: 100%;
+    border-radius: 0.75rem;
+    z-index: 1;
+}
+
 @keyframes toastIn {
     from { opacity: 0; transform: translateY(12px) scale(0.96); }
     to { opacity: 1; transform: translateY(0) scale(1); }
@@ -128,4 +161,37 @@ body {
 
 .toast-item {
     animation: toastIn 0.22s ease forwards;
+}
+/* Pin central estilo Google Maps / PedidosYa */
+.center-pin-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    z-index: 400;
+    pointer-events: none;
+    transition: transform 0.18s ease;
+}
+
+.center-pin-wrapper.dragging {
+    transform: translate(-50%, -122%) scale(1.08);
+}
+
+.center-pin-shadow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.38);
+    transform: translate(-50%, -50%);
+    z-index: 399;
+    pointer-events: none;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.center-pin-shadow.dragging {
+    transform: translate(-50%, -50%) scale(0.65);
+    opacity: 0.25;
 }
