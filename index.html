@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargando catálogo...</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+    <!-- Encabezado Marca Blanca -->
+    <header class="sticky top-0 z-30 border-b border-zinc-800/80 backdrop-blur-md bg-zinc-950/85">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <img id="store-logo" src="assets/brand/logo-mtech-dark.jpeg" alt="Logo"
+                     class="w-11 h-11 rounded-full object-cover border border-zinc-700">
+                <div>
+                    <h1 id="store-name" class="font-bold text-lg leading-tight">Cargando...</h1>
+                    <p id="store-schedule" class="text-xs text-zinc-400"></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span id="store-rate" class="hidden sm:inline-block text-xs font-medium px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-emerald-400"></span>
+                <button id="btn-open-cart" class="relative p-2.5 rounded-xl text-zinc-950 font-semibold flex items-center gap-2 transition hover:opacity-90"
+                        style="background-color: var(--color-primario);">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="cart-count" class="text-sm font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal (Próximo paso: Buscador, Categorías y Productos) -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-bold">Nuestro Catálogo</h2>
+                <p id="store-address" class="text-sm text-zinc-400"></p>
+            </div>
+            <div class="relative w-full sm:w-72">
+                <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-3"></i>
+                <input id="search-input" type="text" placeholder="Buscar producto..."
+                       class="w-full pl-10 pr-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-sm focus:outline-none focus:border-emerald-500">
+            </div>
+        </div>
+
+        <!-- Contenedor de Categorías -->
+        <div id="categories-container" class="flex gap-2 overflow-x-auto pb-3 mb-6"></div>
+
+        <!-- Cuadrícula de Productos -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <p class="text-zinc-400 text-sm">Conectando con la base de datos...</p>
+        </div>
+    </main>
+
+    <!-- Pie de página con firma M TECH -->
+    <footer class="border-t border-zinc-800/80 py-5 mt-10">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+            <span>Catálogo digital autoadministrable</span>
+            <div class="flex items-center gap-2">
+                <span>Desarrollado por</span>
+                <img src="assets/brand/logo-mtech-dark.jpeg" alt="M TECH" class="w-5 h-5 rounded-full">
+                <strong class="text-zinc-300 tracking-wide">M TECH</strong>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { cargarConfiguracionMarca } from './js/theme.js';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            await cargarConfiguracionMarca();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* css/styles.css */
+:root {
+    --color-primario: #22C55E;
+    --color-secundario: #0EA5E9;
+    --bg-principal: #09090B;
+    --bg-tarjeta: #18181B;
+    --texto-principal: #FAFAFA;
+    --texto-secundario: #A1A1AA;
+}
+
+body.tema-claro {
+    --bg-principal: #F8FAFC;
+    --bg-tarjeta: #FFFFFF;
+    --texto-principal: #0F172A;
+    --texto-secundario: #475569;
+}
+
+body {
+    background-color: var(--bg-principal);
+    color: var(--texto-principal);
+    font-family: system-ui, -apple-system, sans-serif;
+}
