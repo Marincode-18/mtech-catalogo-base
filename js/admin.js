@@ -8,6 +8,7 @@ let anunciosCache = [];
 let configCache = null;
 let tabActiva = 'productos';
 let horarioModoActual = 'texto';
+let esSuperadmin = false;
 
 // Lista en memoria de fotos/videos del producto en edición: [{ type: 'image'|'video', url, file? }]
 let multimediaProducto = [];
@@ -244,7 +245,8 @@ function descartarCambios(tab) {
         resetearFormularioAnuncio();
     } else if (tab === 'config') {
         sincronizarHeaderYConfig(configCache);
-        document.getElementById('cfg-logo-file').value = '';
+        const inputLogo = document.getElementById('cfg-logo-file');
+        if (inputLogo) inputLogo.value = '';
         marcarSucio('config', false);
     }
 }
@@ -258,12 +260,32 @@ async function guardarPorTab(tab) {
 }
 
 // ==========================================
-// AUTENTICACIÓN Y QR
+// AUTENTICACIÓN, ROLES Y QR
 // ==========================================
+async function cargarRolUsuario(userId) {
+    try {
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', userId)
+            .single();
+
+        if (error) return false;
+        return data?.role === 'superadmin';
+    } catch {
+        return false;
+    }
+}
+
+function aplicarPermisosRol() {
+    document.getElementById('superadmin-brand-section')?.classList.toggle('hidden', !esSuperadmin);
+    document.getElementById('admin-role-badge')?.classList.toggle('hidden', !esSuperadmin);
+}
+
 async function verificarSesion() {
     const { data: { session } } = await supabase.auth.getSession();
     if (session) {
-        mostrarDashboard(session.user);
+        await mostrarDashboard(session.user);
     } else {
         document.getElementById('login-section').classList.remove('hidden');
         document.getElementById('admin-section').classList.add('hidden');
@@ -297,6 +319,9 @@ async function mostrarDashboard(user) {
     document.getElementById('login-section').classList.add('hidden');
     document.getElementById('admin-section').classList.remove('hidden');
     document.getElementById('admin-user-email').textContent = user.email;
+
+    esSuperadmin = await cargarRolUsuario(user.id);
+    aplicarPermisosRol();
 
     configCache = await cargarConfiguracionMarca();
     anunciosCache = Array.isArray(configCache?.anuncios) ? [...configCache.anuncios] : [];
@@ -422,7 +447,6 @@ function sincronizarHeaderYConfig(config) {
     if (logoHeader && logoLogin) logoHeader.src = logoLogin.src;
 
     const moneda = config.moneda === 'EUR' ? 'EUR' : 'USD';
-    document.getElementById('cfg-nombre').value = config.nombre_negocio || '';
     document.getElementById('cfg-whatsapp').value = config.whatsapp || '';
     document.getElementById('cfg-direccion').value = config.direccion || '';
     document.getElementById('cfg-moneda').value = moneda;
@@ -430,9 +454,14 @@ function sincronizarHeaderYConfig(config) {
     document.getElementById('cfg-tasa-auto').checked = config.tasa_automatica !== false;
     document.getElementById('cfg-mostrar-bs').checked = config.mostrar_bs !== false;
     document.getElementById('cfg-horario').value = config.horario || '';
-    document.getElementById('cfg-color-primario').value = config.color_primario || '#22C55E';
-    document.getElementById('cfg-color-secundario').value = config.color_secundario || '#0EA5E9';
-    document.getElementById('cfg-logo-actual').value = config.logo_url || '';
+
+    // Campos exclusivos de Superadmin
+    const inputNombre = document.getElementById('cfg-nombre');
+    const inputColor = document.getElementById('cfg-color-primario');
+    const inputLogoActual = document.getElementById('cfg-logo-actual');
+    if (inputNombre) inputNombre.value = config.nombre_negocio || '';
+    if (inputColor) inputColor.value = config.color_primario || '#22C55E';
+    if (inputLogoActual) inputLogoActual.value = config.logo_url || '';
 
     actualizarEtiquetasMoneda(moneda);
     actualizarVistaTasaBCV(moneda);
@@ -974,32 +1003,31 @@ async function guardarAnuncio() {
 }
 
 // ==========================================
-// GUARDAR CONFIGURACIÓN MARCA BLANCA
+// GUARDAR CONFIGURACIÓN (PROTEGIDA POR ROL)
 // ==========================================
 async function guardarConfiguracion() {
     const form = document.getElementById('config-form');
     if (!form.reportValidity()) return false;
+
+    if (esSuperadmin) {
+        const nombreVal = document.getElementById('cfg-nombre')?.value.trim();
+        if (!nombreVal) {
+            mostrarToast('El nombre del negocio no puede quedar vacío', true);
+            return false;
+        }
+    }
 
     const btn = document.getElementById('btn-save-config');
     btn.disabled = true;
     btn.textContent = 'Guardando...';
 
     try {
-        const archivoLogo = document.getElementById('cfg-logo-file').files[0];
-        let logoUrl = document.getElementById('cfg-logo-actual').value || null;
-
-        if (archivoLogo) {
-            const subido = await subirArchivoStorage(archivoLogo, 'logos', 512);
-            logoUrl = subido?.url || logoUrl;
-        }
-
         const horarioEstructurado = leerHorarioEstructuradoUI();
         const horarioTexto = horarioModoActual === 'estructurado'
             ? generarResumenHorario(horarioEstructurado)
             : document.getElementById('cfg-horario').value.trim();
 
         const payload = {
-            nombre_negocio: document.getElementById('cfg-nombre').value.trim(),
             whatsapp: document.getElementById('cfg-whatsapp').value.replace(/\D/g, ''),
             direccion: document.getElementById('cfg-direccion').value.trim(),
             moneda: document.getElementById('cfg-moneda').value,
@@ -1009,11 +1037,23 @@ async function guardarConfiguracion() {
             horario_modo: horarioModoActual,
             horario_estructurado: horarioEstructurado,
             horario: horarioTexto,
-            color_primario: document.getElementById('cfg-color-primario').value,
-            color_secundario: document.getElementById('cfg-color-secundario').value,
-            logo_url: logoUrl,
             updated_at: new Date().toISOString()
         };
+
+        // Solo el Superadmin (M TECH) puede modificar nombre, color y logo
+        if (esSuperadmin) {
+            const archivoLogo = document.getElementById('cfg-logo-file')?.files[0];
+            let logoUrl = document.getElementById('cfg-logo-actual')?.value || null;
+
+            if (archivoLogo) {
+                const subido = await subirArchivoStorage(archivoLogo, 'logos', 512);
+                logoUrl = subido?.url || logoUrl;
+            }
+
+            payload.nombre_negocio = document.getElementById('cfg-nombre').value.trim();
+            payload.color_primario = document.getElementById('cfg-color-primario').value;
+            payload.logo_url = logoUrl;
+        }
 
         const { error } = await supabase.from('configuracion').update(payload).eq('id', 1);
         if (error) throw error;
@@ -1021,7 +1061,8 @@ async function guardarConfiguracion() {
         configCache = await cargarConfiguracionMarca();
         sincronizarHeaderYConfig(configCache);
         renderListaProductos();
-        document.getElementById('cfg-logo-file').value = '';
+        const inputLogo = document.getElementById('cfg-logo-file');
+        if (inputLogo) inputLogo.value = '';
         marcarSucio('config', false);
         mostrarToast('Configuración guardada y aplicada');
         return true;
@@ -1097,7 +1138,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             errBox.classList.remove('hidden');
             return;
         }
-        mostrarDashboard(data.user);
+        await mostrarDashboard(data.user);
     });
 
     // Logout protegido
@@ -1247,7 +1288,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         await guardarConfiguracion();
     });
 
-    document.getElementById('btn-reset-logo').addEventListener('click', () => {
+    document.getElementById('btn-reset-logo')?.addEventListener('click', () => {
+        if (!esSuperadmin) return;
         document.getElementById('cfg-logo-actual').value = '';
         document.getElementById('cfg-logo-file').value = '';
         marcarSucio('config', true);

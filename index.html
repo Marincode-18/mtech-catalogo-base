@@ -3,7 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cargando catálogo...</title>
+
+    <!-- CONFIGURACIÓN DE MARCA PARA WHATSAPP, PESTAÑA Y ACCESO DIRECTO -->
+    <!-- Al clonar para un cliente, cambia solo estas líneas -->
+    <title>DIGITAL STORE | Catálogo Digital</title>
+    <meta name="description" content="Explora nuestro catálogo digital, consulta precios actualizados y haz tu pedido directo por WhatsApp.">
+    <meta name="theme-color" content="#09090B">
+
+    <!-- Favicon (pestaña del navegador) e ícono de acceso directo en teléfono -->
+    <link id="dynamic-favicon" rel="icon" type="image/jpeg" href="assets/brand/logo-mtech-dark.jpeg">
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" href="assets/brand/logo-mtech-dark.jpeg">
+
+    <!-- Vista previa al compartir el enlace en WhatsApp / Redes (usar URL completa https://) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="DIGITAL STORE | Catálogo Digital">
+    <meta property="og:description" content="Mira nuestros productos disponibles, precios actualizados y haz tu pedido por WhatsApp.">
+    <meta property="og:image" content="https://mtech-catalogo-base.vercel.app/assets/brand/logo-mtech-dark.jpeg">
+    <meta property="og:url" content="https://mtech-catalogo-base.vercel.app/">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -24,7 +41,7 @@
                      style="border-color: var(--borde-suave);">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h1 id="store-name" class="font-bold text-base sm:text-lg leading-tight truncate">Cargando...</h1>
+                        <h1 id="store-name" class="font-bold text-base sm:text-lg leading-tight truncate">DIGITAL STORE</h1>
                         <span id="store-status-badge" class="hidden"></span>
                     </div>
                     <p id="store-schedule" class="text-xs truncate mt-0.5 cursor-help" style="color: var(--texto-secundario);"></p>
@@ -76,7 +93,7 @@
 
             <!-- Cuadrícula de Productos -->
             <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                <p class="text-sm" style="color: var(--texto-secundario);">Conectando con la base de datos...</p>
+                <p class="text-sm" style="color: var(--texto-secundario);">Cargando productos...</p>
             </div>
         </main>
 

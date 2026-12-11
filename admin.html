@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo | M TECH</title>
+    <title>Panel Administrativo | Tienda Digital</title>
+    <meta name="theme-color" content="#09090B">
+    <link id="dynamic-favicon" rel="icon" type="image/jpeg" href="assets/brand/logo-mtech-dark.jpeg">
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" href="assets/brand/logo-mtech-dark.jpeg">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -21,7 +25,7 @@
                      class="w-16 h-16 rounded-full object-cover border mb-3"
                      style="border-color: var(--borde-suave);">
                 <h1 class="text-xl font-bold">Panel Administrativo</h1>
-                <p id="store-name" class="text-xs mt-1" style="color: var(--texto-secundario);">Inicia sesión para gestionar el catálogo</p>
+                <p id="store-name" class="text-xs mt-1" style="color: var(--texto-secundario);">Tienda Digital</p>
             </div>
 
             <form id="login-form" class="space-y-4">
@@ -76,7 +80,12 @@
                     <img id="admin-header-logo" src="assets/brand/logo-mtech-dark.jpeg" alt="Logo"
                          class="w-10 h-10 rounded-full object-cover border shrink-0" style="border-color: var(--borde-suave);">
                     <div class="min-w-0">
-                        <h2 id="admin-store-title" class="font-bold text-base leading-tight truncate">Panel Admin</h2>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="admin-store-title" class="font-bold text-base leading-tight truncate">Panel Admin</h2>
+                            <span id="admin-role-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                Superadmin
+                            </span>
+                        </div>
                         <p id="admin-user-email" class="text-xs truncate" style="color: var(--texto-secundario);"></p>
                     </div>
                 </div>
@@ -114,7 +123,7 @@
                     <i data-lucide="megaphone" class="w-4 h-4"></i> Anuncios / Banners
                 </button>
                 <button data-tab="config" class="tab-btn cat-pill px-4 py-2 rounded-xl text-sm flex items-center gap-2 whitespace-nowrap">
-                    <i data-lucide="palette" class="w-4 h-4"></i> Marca Blanca, Tasa y Horario
+                    <i data-lucide="sliders" class="w-4 h-4"></i> Configuración, Tasa y Horario
                 </button>
             </div>
 
@@ -315,26 +324,22 @@
                 </div>
             </section>
 
-            <!-- TAB 4: MARCA BLANCA, MONEDA, TASA, HORARIO Y QR -->
+            <!-- TAB 4: CONFIGURACIÓN, TASA, HORARIO Y QR -->
             <section id="panel-config" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <form id="config-form" class="lg:col-span-2 rounded-2xl p-6 border space-y-6"
                       style="background-color: var(--bg-tarjeta); border-color: var(--borde-suave);">
                     <div>
-                        <h3 class="font-bold text-base">Identidad del Negocio, Moneda y Horario</h3>
+                        <h3 class="font-bold text-base">Contacto, Tasa de Cambio y Horario</h3>
                         <p class="text-xs mt-0.5" style="color: var(--texto-secundario);">Los cambios se reflejan al instante en el catálogo público.</p>
                     </div>
 
-                    <!-- Datos básicos -->
+                    <!-- Datos operativos (Visibles para Admin y Superadmin) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Nombre del negocio *</label>
-                            <input id="cfg-nombre" type="text" required class="input-theme w-full px-3 py-2 rounded-xl text-xs">
-                        </div>
                         <div>
                             <label class="block text-xs mb-1" style="color: var(--texto-secundario);">WhatsApp pedidos (ej. 58412...) *</label>
                             <input id="cfg-whatsapp" type="text" required class="input-theme w-full px-3 py-2 rounded-xl text-xs">
                         </div>
-                        <div class="sm:col-span-2">
+                        <div>
                             <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Dirección / Ciudad</label>
                             <input id="cfg-direccion" type="text" class="input-theme w-full px-3 py-2 rounded-xl text-xs">
                         </div>
@@ -416,30 +421,44 @@
                         </div>
                     </div>
 
-                    <!-- Colores y Logo -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t" style="border-color: var(--borde-suave);">
-                        <div>
-                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Color primario</label>
-                            <input id="cfg-color-primario" type="color" class="w-full h-10 rounded-xl cursor-pointer border p-1"
-                                   style="background-color: var(--bg-principal); border-color: var(--borde-suave);">
+                    <!-- BLOQUE EXCLUSIVO SUPERADMIN (M TECH) -->
+                    <div id="superadmin-brand-section" class="hidden pt-4 border-t space-y-4" style="border-color: var(--borde-suave);">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-sm">Identidad de Marca (Exclusivo Superadmin)</h4>
+                                <p class="text-[11px]" style="color: var(--texto-secundario);">Solo visible con tu cuenta M TECH. El cliente no ve ni puede modificar esta sección.</p>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">
+                                M TECH
+                            </span>
                         </div>
-                        <div>
-                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Color secundario</label>
-                            <input id="cfg-color-secundario" type="color" class="w-full h-10 rounded-xl cursor-pointer border p-1"
-                                   style="background-color: var(--bg-principal); border-color: var(--borde-suave);">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Nombre del negocio *</label>
+                                <input id="cfg-nombre" type="text" class="input-theme w-full px-3 py-2 rounded-xl text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Color principal</label>
+                                <input id="cfg-color-primario" type="color" class="w-full h-10 rounded-xl cursor-pointer border p-1"
+                                       style="background-color: var(--bg-principal); border-color: var(--borde-suave);">
+                            </div>
+                            <div>
+                                <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Logo del negocio</label>
+                                <input id="cfg-logo-file" type="file" accept="image/*"
+                                       class="input-theme w-full px-2.5 py-2 rounded-xl text-xs">
+                                <input type="hidden" id="cfg-logo-actual">
+                            </div>
                         </div>
+
                         <div>
-                            <label class="block text-xs mb-1" style="color: var(--texto-secundario);">Logo propio del cliente</label>
-                            <input id="cfg-logo-file" type="file" accept="image/*"
-                                   class="input-theme w-full px-2.5 py-2 rounded-xl text-xs">
-                            <input type="hidden" id="cfg-logo-actual">
+                            <button type="button" id="btn-reset-logo" class="text-xs hover:underline" style="color: var(--texto-secundario);">
+                                Restablecer logo automático M TECH
+                            </button>
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between gap-3 pt-2">
-                        <button type="button" id="btn-reset-logo" class="text-xs hover:underline" style="color: var(--texto-secundario);">
-                            Usar logo automático M TECH
-                        </button>
+                    <div class="flex justify-end pt-2">
                         <button type="submit" id="btn-save-config" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-bold">
                             Guardar Configuración
                         </button>

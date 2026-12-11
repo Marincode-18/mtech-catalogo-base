@@ -147,23 +147,52 @@ function resolverEsOscuro(modoConfig) {
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+function actualizarIconoPestana(urlIcono) {
+    const elFavicon = document.getElementById('dynamic-favicon');
+    const elAppleIcon = document.getElementById('dynamic-apple-icon');
+
+    if (elFavicon) {
+        elFavicon.href = urlIcono;
+    } else {
+        const link = document.createElement('link');
+        link.id = 'dynamic-favicon';
+        link.rel = 'icon';
+        link.href = urlIcono;
+        document.head.appendChild(link);
+    }
+
+    if (elAppleIcon) {
+        elAppleIcon.href = urlIcono;
+    }
+}
+
 function aplicarApariencia(config) {
     const root = document.documentElement;
     root.style.setProperty('--color-primario', config.color_primario || '#22C55E');
-    root.style.setProperty('--color-secundario', config.color_secundario || '#0EA5E9');
 
     const modo = config.modo_tema || (config.tema_oscuro === false ? 'light' : 'auto');
     const esOscuro = resolverEsOscuro(modo);
 
     document.body.classList.toggle('tema-claro', !esOscuro);
 
+    const elThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (elThemeColor) {
+        elThemeColor.setAttribute('content', esOscuro ? '#09090B' : '#F1F5F9');
+    }
+
     const logoOscuro = 'assets/brand/logo-mtech-dark.jpeg';
     const logoClaro = 'assets/brand/logo-mtech-light.jpeg';
 
     const logoMarcaAuto = esOscuro ? logoOscuro : logoClaro;
     const logoPrincipal = config.logo_url || logoMarcaAuto;
+    const nombreNegocio = config.nombre_negocio || 'Tienda Digital';
+    const esAdmin = Boolean(document.getElementById('admin-section'));
 
-    document.title = `${config.nombre_negocio} | Catálogo Digital`;
+    document.title = esAdmin
+        ? `Panel Admin | ${nombreNegocio}`
+        : `${nombreNegocio} | Catálogo Digital`;
+
+    actualizarIconoPestana(logoPrincipal);
 
     const elNombre = document.getElementById('store-name');
     const elLogo = document.getElementById('store-logo');
@@ -173,7 +202,7 @@ function aplicarApariencia(config) {
     const elDireccion = document.getElementById('store-address');
     const elTasa = document.getElementById('store-rate');
 
-    if (elNombre) elNombre.textContent = config.nombre_negocio;
+    if (elNombre) elNombre.textContent = nombreNegocio;
     if (elLogo) elLogo.src = logoPrincipal;
     if (elLogoFooter) elLogoFooter.src = logoMarcaAuto;
     if (elDireccion) elDireccion.textContent = config.direccion || '';
