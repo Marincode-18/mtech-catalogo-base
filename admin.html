@@ -166,8 +166,21 @@
                                       class="input-theme w-full px-3 py-2 rounded-xl text-xs"></textarea>
                         </div>
 
+                        <!-- Especificaciones / Información extra (Copiar y pegar una por línea) -->
+                        <div class="space-y-1.5 pt-2 border-t" style="border-color: var(--borde-suave);">
+                            <label for="prod-detalles-texto" class="block text-xs font-semibold" style="color: var(--texto-secundario);">
+                                Especificaciones / Detalles (opcional)
+                            </label>
+                            <textarea id="prod-detalles-texto" rows="4"
+                                      placeholder="Pega o escribe un dato por línea. Ej:&#10;RAM: 8 GB&#10;Almacenamiento: 256 GB&#10;Pantalla: 6.7 AMOLED&#10;Incluye cargador original"
+                                      class="input-theme w-full px-3 py-2 rounded-xl text-xs leading-relaxed"></textarea>
+                            <p class="text-[11px]" style="color: var(--texto-secundario);">
+                                Copia y pega directo: usa <strong>Dato: Valor</strong> para mostrarlo en tabla, o texto normal en líneas separadas.
+                            </p>
+                        </div>
+
                         <!-- Galería Multimedia (Múltiples Fotos + Videos + Cámara) -->
-                        <div class="space-y-2">
+                        <div class="space-y-2 pt-2 border-t" style="border-color: var(--borde-suave);">
                             <label class="block text-xs" style="color: var(--texto-secundario);">Fotos y videos (formato 1:1 recomendado · videos máx. 15 MB)</label>
 
                             <input id="prod-media-files" type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden">

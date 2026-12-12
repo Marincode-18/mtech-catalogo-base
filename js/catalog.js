@@ -485,8 +485,14 @@ function renderProductos() {
                      data-prod-id="${prod.id}" data-slide-idx="0" data-has-carousel="${tieneCarrusel}">
                 <div>
                     ${mediaHtml}
-                    <h3 class="font-bold text-base mb-1">${prod.nombre}</h3>
-                    <p class="text-xs mb-3 line-clamp-2" style="color: var(--texto-secundario);">${prod.descripcion || ''}</p>
+                    <h3 data-open-detail="${prod.id}" class="font-bold text-base mb-1 cursor-pointer hover:underline">${prod.nombre}</h3>
+                    <p data-open-detail="${prod.id}" class="text-xs mb-2 line-clamp-2 cursor-pointer" style="color: var(--texto-secundario);">${prod.descripcion || ''}</p>
+                    <button type="button" data-open-detail="${prod.id}"
+                            class="text-[11px] font-semibold mb-3 inline-flex items-center gap-1 hover:underline"
+                            style="color: var(--color-primario);">
+                        <span>${Array.isArray(prod.detalles) && prod.detalles.length > 0 ? `Ver especificaciones (${prod.detalles.length})` : 'Ver detalles'}</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
                 <div class="flex items-end justify-between gap-3 pt-3 border-t" style="border-color: var(--borde-suave);">
                     <div>
@@ -504,6 +510,190 @@ function renderProductos() {
 
     lucide.createIcons();
     activarCarruselesAutomaticos();
+}
+
+function escaparHtml(str = '') {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function cerrarModalDetalle() {
+    const modal = document.getElementById('product-detail-modal');
+    const contenedor = document.getElementById('product-detail-content');
+    if (contenedor) {
+        contenedor.querySelectorAll('video').forEach(v => v.pause());
+        contenedor.innerHTML = '';
+    }
+    modal?.classList.add('hidden');
+}
+
+function cambiarSlideDetalle(box, nuevoIndice) {
+    const slides = box.querySelectorAll('.detail-slide');
+    const dots = box.querySelectorAll('.detail-dot');
+    if (slides.length <= 1) return;
+
+    const idx = ((nuevoIndice % slides.length) + slides.length) % slides.length;
+    box.dataset.detailIdx = String(idx);
+
+    slides.forEach((slide, i) => {
+        const activo = i === idx;
+        slide.classList.toggle('hidden', !activo);
+        const video = slide.querySelector('video');
+        if (video) {
+            if (activo) {
+                reproducirVideoDesdeInicio(video);
+            } else {
+                video.pause();
+                video.currentTime = 0;
+            }
+        }
+    });
+
+    dots.forEach((dot, i) => dot.classList.toggle('activo', i === idx));
+}
+
+function abrirModalDetalle(prod) {
+    const modal = document.getElementById('product-detail-modal');
+    const contenedor = document.getElementById('product-detail-content');
+    if (!modal || !contenedor || !prod) return;
+
+    const medios = obtenerMultimediaProducto(prod);
+    const tieneCarrusel = medios.length > 1;
+    const detalles = Array.isArray(prod.detalles)
+        ? prod.detalles.filter(d => d && (d.etiqueta || d.valor))
+        : [];
+
+    let galeriaHtml = '';
+    if (medios.length > 0) {
+        const slidesHtml = medios.map((m, idx) => {
+            if (m.type === 'video') {
+                return `
+                    <div class="detail-slide ${idx === 0 ? '' : 'hidden'} w-full h-full">
+                        <div class="w-full h-full flex items-center justify-center bg-black">
+                            <video src="${m.url}" muted loop playsinline controls preload="metadata"
+                                   class="max-w-full max-h-full object-contain"></video>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="detail-slide ${idx === 0 ? '' : 'hidden'} w-full h-full">
+                    <div class="w-full h-full flex items-center justify-center p-3 cursor-zoom-in"
+                         data-open-media="${prod.id}" data-media-idx="${idx}">
+                        <img src="${m.url}" alt="${escaparHtml(prod.nombre)}"
+                             class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const flechas = tieneCarrusel ? `
+            <button type="button" data-detail-dir="-1" aria-label="Anterior"
+                    class="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/85 transition">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-detail-dir="1" aria-label="Siguiente"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/85 transition">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+        ` : '';
+
+        const dots = tieneCarrusel ? `
+            <div class="flex items-center justify-center gap-1.5 pt-2.5">
+                ${medios.map((_, idx) => `
+                    <button type="button" data-detail-to="${idx}" aria-label="Archivo ${idx + 1}"
+                            class="carousel-dot detail-dot ${idx === 0 ? 'activo' : ''}"></button>
+                `).join('')}
+            </div>
+        ` : '';
+
+        galeriaHtml = `
+            <div class="detail-carousel" data-detail-idx="0">
+                <div class="detail-swipe-zone relative h-72 sm:h-80 w-full overflow-hidden border-b"
+                     style="background-color: var(--bg-principal); border-color: var(--borde-suave);">
+                    ${slidesHtml}
+                    ${flechas}
+                </div>
+                ${dots}
+            </div>
+        `;
+    }
+
+    const detallesHtml = detalles.length > 0 ? `
+        <div class="space-y-2 pt-3 border-t" style="border-color: var(--borde-suave);">
+            <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--texto-secundario);">
+                Especificaciones / Información
+            </h4>
+            <div class="rounded-xl border overflow-hidden divide-y"
+                 style="background-color: var(--bg-principal); border-color: var(--borde-suave);">
+                ${detalles.map(d => `
+                    <div class="px-3 py-2 text-xs flex items-start justify-between gap-4" style="border-color: var(--borde-suave);">
+                        ${d.etiqueta
+                            ? `<span class="shrink-0" style="color: var(--texto-secundario);">${escaparHtml(d.etiqueta)}</span>
+                               <span class="font-semibold text-right break-words">${escaparHtml(d.valor)}</span>`
+                            : `<span class="font-semibold break-words">${escaparHtml(d.valor)}</span>`
+                        }
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    ` : '';
+
+    const bsHtml = mostrarBolivares
+        ? `<p class="text-xs" style="color: var(--texto-secundario);">Bs ${formatearBs(prod.precio_usd, tasaActual)}</p>`
+        : '';
+
+    contenedor.innerHTML = `
+        ${galeriaHtml}
+        <div class="p-5 space-y-4">
+            <div>
+                ${prod.destacado ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-2 text-zinc-950" style="background-color: var(--color-primario);">★ Destacado</span>` : ''}
+                <h3 class="font-bold text-lg leading-snug">${escaparHtml(prod.nombre)}</h3>
+                <div class="mt-1.5 flex items-baseline gap-2.5 flex-wrap">
+                    <span class="text-2xl font-extrabold" style="color: var(--color-primario);">${simboloMoneda}${formatearMoneda(prod.precio_usd)}</span>
+                    ${bsHtml}
+                </div>
+            </div>
+
+            ${prod.descripcion ? `
+                <p class="text-xs leading-relaxed whitespace-pre-line" style="color: var(--texto-secundario);">${escaparHtml(prod.descripcion)}</p>
+            ` : ''}
+
+            ${detallesHtml}
+
+            <div class="flex items-center gap-2 pt-2">
+                <button type="button" data-detail-share="${prod.id}" title="Compartir producto"
+                        class="p-2.5 rounded-xl border hover:opacity-80 transition"
+                        style="background-color: var(--bg-principal); border-color: var(--borde-suave);">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-detail-add="${prod.id}"
+                        class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    Agregar al carrito
+                </button>
+            </div>
+        </div>
+    `;
+
+    modal.classList.remove('hidden');
+    lucide.createIcons();
+
+    const primerVideo = contenedor.querySelector('.detail-slide:not(.hidden) video');
+    if (primerVideo) reproducirVideoDesdeInicio(primerVideo);
+
+    const zonaSwipe = contenedor.querySelector('.detail-swipe-zone');
+    const boxCarrusel = contenedor.querySelector('.detail-carousel');
+    if (zonaSwipe && boxCarrusel && tieneCarrusel) {
+        activarSwipeTactil(
+            zonaSwipe,
+            () => cambiarSlideDetalle(boxCarrusel, Number(boxCarrusel.dataset.detailIdx || 0) + 1),
+            () => cambiarSlideDetalle(boxCarrusel, Number(boxCarrusel.dataset.detailIdx || 0) - 1)
+        );
+    }
 }
 
 function abrirModalMultimedia(prod, idxInicial = 0) {
@@ -564,6 +754,57 @@ function configurarEventos() {
         }
     });
 
+    // Eventos del modal de detalles del producto
+    document.getElementById('btn-close-detail')?.addEventListener('click', cerrarModalDetalle);
+    document.getElementById('product-detail-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'product-detail-modal') cerrarModalDetalle();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cerrarModalDetalle();
+    });
+
+    document.getElementById('product-detail-content')?.addEventListener('click', (e) => {
+        const btnAdd = e.target.closest('[data-detail-add]');
+        if (btnAdd) {
+            const prod = todosLosProductos.find(p => p.id === btnAdd.dataset.detailAdd);
+            if (prod) agregarAlCarrito(prod);
+            return;
+        }
+
+        const btnShare = e.target.closest('[data-detail-share]');
+        if (btnShare) {
+            const prod = todosLosProductos.find(p => p.id === btnShare.dataset.detailShare);
+            if (prod) {
+                compartirContenido({
+                    title: prod.nombre,
+                    text: `${prod.nombre} (${simboloMoneda}${formatearMoneda(prod.precio_usd)}) en ${nombreTienda}:`,
+                    url: window.location.href
+                });
+            }
+            return;
+        }
+
+        const btnDir = e.target.closest('[data-detail-dir]');
+        if (btnDir) {
+            const box = btnDir.closest('.detail-carousel');
+            if (box) cambiarSlideDetalle(box, Number(box.dataset.detailIdx || 0) + Number(btnDir.dataset.detailDir));
+            return;
+        }
+
+        const btnDot = e.target.closest('[data-detail-to]');
+        if (btnDot) {
+            const box = btnDot.closest('.detail-carousel');
+            if (box) cambiarSlideDetalle(box, Number(btnDot.dataset.detailTo));
+            return;
+        }
+
+        const mediaClick = e.target.closest('[data-open-media]');
+        if (mediaClick) {
+            const prod = todosLosProductos.find(p => p.id === mediaClick.dataset.openMedia);
+            if (prod) abrirModalMultimedia(prod, Number(mediaClick.dataset.mediaIdx || 0));
+        }
+    });
+
     const grid = document.getElementById('products-grid');
     if (grid) {
         grid.addEventListener('click', (e) => {
@@ -599,6 +840,13 @@ function configurarEventos() {
             if (btnDot) {
                 const tarjeta = btnDot.closest('.product-card');
                 cambiarSlideTarjeta(tarjeta, Number(btnDot.dataset.slideTo));
+                return;
+            }
+
+            const detailClick = e.target.closest('[data-open-detail]');
+            if (detailClick) {
+                const prod = todosLosProductos.find(p => p.id === detailClick.dataset.openDetail);
+                if (prod) abrirModalDetalle(prod);
                 return;
             }
 

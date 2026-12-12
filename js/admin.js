@@ -590,6 +590,44 @@ async function guardarCategoria() {
 }
 
 // ==========================================
+// ESPECIFICACIONES / DETALLES DEL PRODUCTO
+// ==========================================
+function leerDetallesUI() {
+    const texto = document.getElementById('prod-detalles-texto')?.value || '';
+    return texto
+        .split('\n')
+        .map(linea => linea.trim().replace(/^[-•*]\s*/, ''))
+        .filter(Boolean)
+        .map(linea => {
+            const idx = linea.indexOf(':');
+            if (idx > 0 && idx <= 40 && !/^https?:\/\//i.test(linea)) {
+                const etiqueta = linea.slice(0, idx).trim();
+                const valor = linea.slice(idx + 1).trim();
+                if (etiqueta && valor) return { etiqueta, valor };
+            }
+            return { etiqueta: '', valor: linea };
+        });
+}
+
+function cargarDetallesEnUI(detalles) {
+    const textarea = document.getElementById('prod-detalles-texto');
+    if (!textarea) return;
+    if (!Array.isArray(detalles) || detalles.length === 0) {
+        textarea.value = '';
+        return;
+    }
+    textarea.value = detalles
+        .filter(d => d && (d.etiqueta || d.valor))
+        .map(d => (d.etiqueta ? `${d.etiqueta}: ${d.valor}` : d.valor))
+        .join('\n');
+}
+
+function limpiarDetallesUI() {
+    const textarea = document.getElementById('prod-detalles-texto');
+    if (textarea) textarea.value = '';
+}
+
+// ==========================================
 // MULTIMEDIA EN FORMULARIO DE PRODUCTO
 // ==========================================
 function renderMultimediaPreview() {
@@ -682,6 +720,7 @@ function renderListaProductos() {
         const cat = categoriasCache.find(c => c.id === prod.categoria_id);
         const precioFmt = Number(prod.precio_usd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const totalMedios = Array.isArray(prod.multimedia) ? prod.multimedia.length : (prod.imagen_url ? 1 : 0);
+        const totalDetalles = Array.isArray(prod.detalles) ? prod.detalles.length : 0;
         const primeraFoto = (Array.isArray(prod.multimedia) && prod.multimedia.find(m => m.type === 'image')?.url) || prod.imagen_url;
 
         const thumb = primeraFoto
@@ -701,6 +740,7 @@ function renderListaProductos() {
                             <strong style="color: var(--color-primario);">${simbolo}${precioFmt}</strong>
                             · ${cat ? cat.nombre : '<span class="italic opacity-75">Sin categoría</span>'}
                             ${totalMedios > 1 ? ` · ${totalMedios} archivos` : ''}
+                            ${totalDetalles > 0 ? ` · ${totalDetalles} ${totalDetalles === 1 ? 'detalle' : 'detalles'}` : ''}
                             ${!prod.disponible ? ' · <span class="text-amber-500">Agotado</span>' : ''}
                         </p>
                     </div>
@@ -732,6 +772,7 @@ function resetearFormularioProducto() {
     document.getElementById('btn-cancel-edit').classList.add('hidden');
     multimediaProducto = [];
     renderMultimediaPreview();
+    limpiarDetallesUI();
     marcarSucio('productos', false);
 }
 
@@ -747,6 +788,8 @@ function cargarProductoParaEditar(id) {
     document.getElementById('prod-descripcion').value = prod.descripcion || '';
     document.getElementById('prod-disponible').checked = prod.disponible !== false;
     document.getElementById('prod-destacado').checked = prod.destacado === true;
+
+    cargarDetallesEnUI(prod.detalles);
 
     if (Array.isArray(prod.multimedia) && prod.multimedia.length > 0) {
         multimediaProducto = prod.multimedia.map(m => ({ type: m.type || 'image', url: m.url }));
@@ -794,7 +837,8 @@ async function guardarProducto() {
             disponible: document.getElementById('prod-disponible').checked,
             destacado: document.getElementById('prod-destacado').checked,
             imagen_url: imagenPrincipal,
-            multimedia: multimediaFinal
+            multimedia: multimediaFinal,
+            detalles: leerDetallesUI()
         };
 
         const { error } = id
