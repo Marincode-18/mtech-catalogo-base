@@ -1,0 +1,37 @@
+name: Mantener Supabase Activo
+
+on:
+  schedule:
+    # Se ejecuta cada 3 días a las 6:00 AM hora de Venezuela (10:00 UTC)
+    - cron: '0 10 */3 * *'
+  # Permite ejecutarlo manualmente con un botón desde GitHub para probarlo
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar tabla configuracion para registrar actividad
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Error: Faltan los secrets SUPABASE_URL o SUPABASE_ANON_KEY en GitHub."
+            exit 1
+          fi
+
+          BASE_URL="${SUPABASE_URL%/}"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$BASE_URL/rest/v1/configuracion?select=id&limit=1")
+
+          echo "Respuesta HTTP de Supabase: $STATUS"
+
+          if [ "$STATUS" -ne 200 ]; then
+            echo "Fallo al conectar con Supabase (HTTP $STATUS)."
+            exit 1
+          fi
+
+          echo "Supabase respondió correctamente y registró actividad."

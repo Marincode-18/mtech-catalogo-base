@@ -1,0 +1,53 @@
+name: Validar Código antes de Desplegar
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verificar archivos esenciales del catálogo
+        run: |
+          for archivo in index.html admin.html css/styles.css js/theme.js js/catalog.js js/cart.js js/admin.js; do
+            if [ ! -f "$archivo" ]; then
+              echo "Error: Falta el archivo obligatorio $archivo"
+              exit 1
+            fi
+          done
+          echo "Todos los archivos esenciales están presentes."
+
+      - name: Validar sintaxis JavaScript (ES Modules)
+        run: |
+          if [ ! -f package.json ]; then
+            echo '{"type": "module"}' > package.json
+          fi
+
+          for file in $(find js -name "*.js"); do
+            echo "Revisando $file..."
+            node --check "$file"
+          done
+          echo "Sintaxis JS correcta en todos los archivos."
+
+      - name: Verificar que no haya conflictos de Git ni claves privadas
+        run: |
+          if grep -rnE '^(<<<<<<<|=======|>>>>>>>)' index.html admin.html css/ js/; then
+            echo "Error: Se encontraron marcas de conflicto de Git sin resolver."
+            exit 1
+          fi
+
+          if grep -rnE 'service_role|c2VydmljZV9yb2xl' index.html admin.html js/; then
+            echo "Error de seguridad: Posible clave privada service_role expuesta en el frontend."
+            exit 1
+          fi
+
+          echo "Sin conflictos de Git ni claves privadas expuestas."
